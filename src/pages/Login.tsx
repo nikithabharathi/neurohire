@@ -1,189 +1,185 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, Variants } from "framer-motion";
 import { GraduationCap, Building2, Mail, Lock, ArrowRight } from "lucide-react";
 import Logo from "@/components/Logo";
 import ParticleBackground from "@/components/ParticleBackground";
+import { studentLogin, companyLogin } from "@/api";
 
-const PUBLIC_DOMAINS = ["gmail.com", "yahoo.com", "outlook.com", "hotmail.com", "aol.com", "icloud.com", "mail.com", "protonmail.com", "zoho.com", "yandex.com"];
+const PUBLIC_DOMAINS = [
+  "gmail.com",
+  "yahoo.com",
+  "outlook.com",
+  "hotmail.com",
+  "aol.com",
+  "icloud.com",
+];
+
+const cardVariants: Variants = {
+  hidden: { y: 40, opacity: 0 },
+  visible: (i: number) => ({
+    y: 0,
+    opacity: 1,
+    transition: { delay: i * 0.2, duration: 0.6, ease: "easeOut" },
+  }),
+};
 
 const Login = () => {
   const navigate = useNavigate();
+
+  // Student state
   const [studentEmail, setStudentEmail] = useState("");
   const [studentPass, setStudentPass] = useState("");
+  const [studentError, setStudentError] = useState("");
+
+  // Company state
   const [companyEmail, setCompanyEmail] = useState("");
   const [companyPass, setCompanyPass] = useState("");
-  const [studentError, setStudentError] = useState("");
   const [companyError, setCompanyError] = useState("");
 
-  const handleStudentLogin = (e: React.FormEvent) => {
+  const handleStudentLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setStudentError("");
-    if (!/^[a-zA-Z0-9._%+-]+@gmail\.com$/.test(studentEmail)) {
-      setStudentError("Only @gmail.com emails are allowed");
+
+    if (!studentEmail.endsWith("@gmail.com")) {
+      setStudentError("Only @gmail.com emails allowed");
       return;
     }
-    if (studentPass.length < 4) {
-      setStudentError("Password is too short");
-      return;
+
+    const res = await studentLogin({
+      email: studentEmail,
+      password: studentPass,
+    });
+
+    if (res.message === "Student login successful") {
+      navigate("/dashboard/student");
+    } else {
+      setStudentError(res.message);
     }
-    navigate("/dashboard/student");
   };
 
-  const handleCompanyLogin = (e: React.FormEvent) => {
+  const handleCompanyLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setCompanyError("");
-    const domain = companyEmail.split("@")[1]?.toLowerCase();
-    if (!domain || PUBLIC_DOMAINS.includes(domain)) {
-      setCompanyError("Use a company domain email (not gmail, yahoo, etc.)");
-      return;
-    }
-    if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(companyEmail)) {
-      setCompanyError("Invalid email format");
-      return;
-    }
-    if (companyPass.length < 4) {
-      setCompanyError("Password is too short");
-      return;
-    }
-    navigate("/dashboard/company");
-  };
 
-  const cardVariants = {
-    hidden: { y: 40, opacity: 0 },
-    visible: (i: number) => ({
-      y: 0,
-      opacity: 1,
-      transition: { delay: i * 0.2, duration: 0.6, ease: "easeOut" as const },
-    }),
+    const domain = companyEmail.split("@")[1];
+    if (!domain || PUBLIC_DOMAINS.includes(domain)) {
+      setCompanyError("Use company domain email");
+      return;
+    }
+
+    const res = await companyLogin({
+      email: companyEmail,
+      password: companyPass,
+    });
+
+    if (res.message === "Company login successful") {
+      navigate("/dashboard/company");
+    } else {
+      setCompanyError(res.message);
+    }
   };
 
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden">
+    <div className="min-h-screen relative overflow-hidden">
       <ParticleBackground />
+
       <div className="relative z-10 flex flex-col items-center pt-12 pb-20 px-4">
-        {/* Header */}
         <motion.div
           className="flex items-center gap-3 mb-12"
           initial={{ y: -30, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.6 }}
         >
           <Logo size="md" />
-          <h1 className="font-display text-2xl font-bold neon-text">InternX</h1>
+          <h1 className="text-2xl font-bold">NEURO HIRE</h1>
         </motion.div>
 
-        {/* Login Cards */}
         <div className="flex flex-col md:flex-row gap-8 w-full max-w-4xl">
-          {/* Student Login */}
+          {/* STUDENT */}
           <motion.div
-            className="flex-1 glass rounded-xl p-8 neon-border"
+            className="flex-1 p-8 rounded-xl"
             custom={0}
             variants={cardVariants}
             initial="hidden"
             animate="visible"
           >
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
-                <GraduationCap className="w-6 h-6 text-neon" />
-              </div>
-              <div>
-                <h2 className="font-display text-lg font-semibold text-foreground">Student Login</h2>
-                <p className="text-sm text-muted-foreground">@gmail.com only</p>
-              </div>
-            </div>
+            <h2 className="mb-4">Student Login</h2>
+
             <form onSubmit={handleStudentLogin} className="space-y-4">
-              <div className="relative">
-                <Mail className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
-                <input
-                  type="email"
-                  placeholder="name@gmail.com"
-                  value={studentEmail}
-                  onChange={(e) => setStudentEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-secondary/50 border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-neon focus:ring-1 focus:ring-neon transition-all font-body"
-                />
-              </div>
-              <div className="relative">
-                <Lock className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
-                <input
-                  type="password"
-                  placeholder="Password"
-                  value={studentPass}
-                  onChange={(e) => setStudentPass(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-secondary/50 border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-neon focus:ring-1 focus:ring-neon transition-all font-body"
-                />
-              </div>
+              <input
+                type="email"
+                placeholder="name@gmail.com"
+                value={studentEmail}
+                onChange={(e) => setStudentEmail(e.target.value)}
+                className="w-full p-2 border"
+              />
+
+              <input
+                type="password"
+                placeholder="Password"
+                value={studentPass}
+                onChange={(e) => setStudentPass(e.target.value)}
+                className="w-full p-2 border"
+              />
+
               {studentError && (
-                <motion.p
-                  className="text-destructive text-sm font-body"
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                >
-                  {studentError}
-                </motion.p>
+                <p className="text-red-500">{studentError}</p>
               )}
-              <button
-                type="submit"
-                className="w-full neon-button rounded-lg py-2.5 font-display text-sm tracking-wider flex items-center justify-center gap-2"
-              >
-                Login as Student <ArrowRight className="w-4 h-4" />
+
+              <button className="w-full p-2 bg-blue-500 text-white">
+                Login as Student
               </button>
+
+              <p
+                className="text-center text-sm text-blue-500 cursor-pointer"
+                onClick={() => navigate("/signup/student")}
+              >
+                New student? Sign up
+              </p>
             </form>
           </motion.div>
 
-          {/* Company Login */}
+          {/* COMPANY */}
           <motion.div
-            className="flex-1 glass rounded-xl p-8 neon-border"
+            className="flex-1 p-8 rounded-xl"
             custom={1}
             variants={cardVariants}
             initial="hidden"
             animate="visible"
           >
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
-                <Building2 className="w-6 h-6 text-neon" />
-              </div>
-              <div>
-                <h2 className="font-display text-lg font-semibold text-foreground">Company Login</h2>
-                <p className="text-sm text-muted-foreground">Company domain only</p>
-              </div>
-            </div>
+            <h2 className="mb-4">Company Login</h2>
+
             <form onSubmit={handleCompanyLogin} className="space-y-4">
-              <div className="relative">
-                <Mail className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
-                <input
-                  type="email"
-                  placeholder="name@company.com"
-                  value={companyEmail}
-                  onChange={(e) => setCompanyEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-secondary/50 border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-neon focus:ring-1 focus:ring-neon transition-all font-body"
-                />
-              </div>
-              <div className="relative">
-                <Lock className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
-                <input
-                  type="password"
-                  placeholder="Password"
-                  value={companyPass}
-                  onChange={(e) => setCompanyPass(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-secondary/50 border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-neon focus:ring-1 focus:ring-neon transition-all font-body"
-                />
-              </div>
+              <input
+                type="email"
+                placeholder="name@company.com"
+                value={companyEmail}
+                onChange={(e) => setCompanyEmail(e.target.value)}
+                className="w-full p-2 border"
+              />
+
+              <input
+                type="password"
+                placeholder="Password"
+                value={companyPass}
+                onChange={(e) => setCompanyPass(e.target.value)}
+                className="w-full p-2 border"
+              />
+
               {companyError && (
-                <motion.p
-                  className="text-destructive text-sm font-body"
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                >
-                  {companyError}
-                </motion.p>
+                <p className="text-red-500">{companyError}</p>
               )}
-              <button
-                type="submit"
-                className="w-full neon-button rounded-lg py-2.5 font-display text-sm tracking-wider flex items-center justify-center gap-2"
-              >
-                Login as Company <ArrowRight className="w-4 h-4" />
+
+              <button className="w-full p-2 bg-blue-500 text-white">
+                Login as Company
               </button>
+
+              <p
+                className="text-center text-sm text-blue-500 cursor-pointer"
+                onClick={() => navigate("/signup/company")}
+              >
+                New company? Register
+              </p>
             </form>
           </motion.div>
         </div>

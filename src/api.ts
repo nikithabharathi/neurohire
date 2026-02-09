@@ -1,0 +1,52 @@
+const BASE_URL = "http://localhost:5000";
+
+// STUDENT
+export const studentRegister = async (data: {
+  email: string;
+  password: string;
+}) => {
+  const res = await fetch(`${BASE_URL}/student/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  return res.json();
+};
+
+export const studentLogin = async (data: {
+  email: string;
+  password: string;
+}) => {
+  const res = await fetch(`${BASE_URL}/student/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  return res.json();
+};
+
+// COMPANY
+export const companyRegister = async (data: {
+  companyName: string;
+  email: string;
+  password: string;
+}) => {
+  const res = await fetch(`${BASE_URL}/company/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  return res.json();
+};
+
+export const companyLogin = async (data: {
+  email: string;
+  password: string;
+}) => {
+  const res = await fetch(`${BASE_URL}/company/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  return res.json();
+};
