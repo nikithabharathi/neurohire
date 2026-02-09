@@ -1,2 +1,14 @@
-node_modules
+# env files
 .env
+backend/.env
+neurohire-backend/.env
+
+# node
+node_modules/
+
+# python
+__pycache__/
+*.pyc
+
+# build
+dist/

@@ -1,46 +1,11 @@
 const mongoose = require("mongoose");
 
-const companySchema = new mongoose.Schema(
-  {
-    companyName: {
-      type: String,
-      required: true
-    },
-
-    email: {
-      type: String,
-      required: true,
-      unique: true
-    },
-
-    domain: {
-      type: String,
-      required: true
-    },
-
-    password: {
-      type: String,
-      required: true
-    },
-
-    role: {
-      type: String,
-      default: "company"
-    },
-
-    isVerified: {
-      type: Boolean,
-      default: false
-    },
-
-    verificationToken: {
-      type: String,
-      default: null
-    }
-  },
-  {
-    timestamps: true
-  }
-);
+const companySchema = new mongoose.Schema({
+  companyName: String,
+  email: String,
+  domain: String,
+  password: String,
+  isVerified: Boolean
+});
 
 module.exports = mongoose.model("Company", companySchema);

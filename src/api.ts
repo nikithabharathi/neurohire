@@ -1,6 +1,9 @@
 const BASE_URL = "http://localhost:5000";
 
-// STUDENT
+// =====================
+// STUDENT APIs
+// =====================
+
 export const studentRegister = async (data: {
   email: string;
   password: string;
@@ -25,7 +28,10 @@ export const studentLogin = async (data: {
   return res.json();
 };
 
-// COMPANY
+// =====================
+// COMPANY APIs
+// =====================
+
 export const companyRegister = async (data: {
   companyName: string;
   email: string;
@@ -48,5 +54,31 @@ export const companyLogin = async (data: {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
+  return res.json();
+};
+
+// =====================
+// INTERNSHIP APIs
+// =====================
+
+// 🔥 FIXED TYPE — matches backend exactly
+export const postInternship = async (data: {
+  companyId?: string;
+  title: string;
+  description: string;
+  duration: string;
+  location: string;
+  stipend: string;
+}) => {
+  const res = await fetch(`${BASE_URL}/company/internship`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  return res.json();
+};
+
+export const getInternships = async () => {
+  const res = await fetch(`${BASE_URL}/internships`);
   return res.json();
 };
